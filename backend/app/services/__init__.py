@@ -14,6 +14,7 @@ from app.services.current_measure import CurrentMeasureService
 from app.services.biodiversity_index import BiodiversityIndexService
 from app.services.pollution_source import PollutionSourceService
 from app.services.habitat_map import HabitatMapService
+from app.services.habitat_overlap import HabitatOverlapService
 from app.services.equipment_deploy import EquipmentDeployService
 from app.services.data_calibration import DataCalibrationService
 from app.services.research_voyage import ResearchVoyageService
@@ -34,6 +35,7 @@ SERVICES: dict[str, BaseModuleService] = {
     "biodiversity_index": BiodiversityIndexService(),
     "pollution_source": PollutionSourceService(),
     "habitat_map": HabitatMapService(),
+    "habitat_overlap": HabitatOverlapService(),
     "equipment_deploy": EquipmentDeployService(),
     "data_calibration": DataCalibrationService(),
     "research_voyage": ResearchVoyageService(),

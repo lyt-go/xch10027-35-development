@@ -62,6 +62,7 @@ npm run dev
 | 生物多样性评估 | `biodiversity_index` | 评估记录 | 评估区域、Shannon指数、Simpson指数 |
 | 污染源排查 | `pollution_source` | 排查记录 | 排查区域、污染类型、疑似来源 |
 | 栖息地制图 | `habitat_map` | 栖息地图层 | 图层名称、覆盖海域、底质类型 |
+| 栖息地重叠图 | `habitat_overlap` | 重叠地块异议单 | 异议编号、所属海域、地块编号 |
 | 设备部署 | `equipment_deploy` | 设备记录 | 设备编号、设备类型、部署站点 |
 | 数据校准 | `data_calibration` | 校准记录 | 仪器编号、校准项目、标准值 |
 | 调查航次 | `research_voyage` | 航次档案 | 航次编号、调查海域、起止日期 |

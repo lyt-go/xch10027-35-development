@@ -4,6 +4,7 @@ import {
   createEntry,
   downloadEntries,
   listEntries,
+  loadEntry,
   moduleMeta,
   runAction as applyAction,
   loadStationMap,
@@ -26,6 +27,26 @@ export function useWorkbench(moduleKey: string) {
   const stationMapData = ref<any>(null)
   const redTideData = ref<any>(null)
   const redTideRisk = ref<string>('low')
+
+  // 重叠地块详情（栖息地重叠图）：原测线、各自样品、判读历史
+  const detail = ref<EntryRow | null>(null)
+  const detailLoading = ref(false)
+
+  async function openDetail(row: EntryRow) {
+    detailLoading.value = true
+    errorMessage.value = ''
+    try {
+      detail.value = await loadEntry(meta.key, Number(row.id))
+    } catch (error) {
+      errorMessage.value = error instanceof Error ? error.message : '详情读取失败'
+    } finally {
+      detailLoading.value = false
+    }
+  }
+
+  function closeDetail() {
+    detail.value = null
+  }
 
   const stats = computed(() => [
     { label: meta.metrics[0], value: total.value },
@@ -109,6 +130,9 @@ export function useWorkbench(moduleKey: string) {
       const result = await applyAction(meta.key, Number(row.id), action)
       if (!result.ok) throw new Error(result.message)
       await reload()
+      if (detail.value && Number(detail.value.id) === Number(row.id)) {
+        await openDetail(row)
+      }
     } catch (error) {
       errorMessage.value = error instanceof Error ? error.message : '操作失败'
     }
@@ -161,6 +185,8 @@ export function useWorkbench(moduleKey: string) {
     stationMapData,
     redTideData,
     redTideRisk,
+    detail,
+    detailLoading,
     stats,
     stationChains,
     statusSummary,
@@ -170,6 +196,8 @@ export function useWorkbench(moduleKey: string) {
     openCreate,
     submitCreate,
     runAction,
+    openDetail,
+    closeDetail,
     reload,
   }
 }

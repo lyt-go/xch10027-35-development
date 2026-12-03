@@ -106,6 +106,16 @@
           <td class="cross-links-cell"><span class="cross-link-tag" v-for="(link, lk) in extractCrossLinks(row)" :key="String(lk)">{{ link }}</span></td>
           <td class="row-actions">
             <button
+              v-if="meta.key === 'habitat_overlap'"
+              class="link"
+              type="button"
+              :disabled="detailLoading"
+              :data-testid="`detail-${row.id}`"
+              @click="openDetail(row)"
+            >
+              详情
+            </button>
+            <button
               v-for="action in meta.actions"
               :key="action"
               class="link"
@@ -139,6 +149,68 @@
         </div>
       </form>
     </div>
+    <!-- 重叠地块详情：原测线、各自样品、复测请求与实际曾使用的判读 -->
+    <div v-if="detail" class="modal-backdrop" data-testid="overlap-detail" @click.self="closeDetail">
+      <div class="modal detail-modal">
+        <h3>重叠地块 {{ detail.异议编号 }}：{{ detail.所属海域 }} {{ detail.地块编号 }}</h3>
+        <p class="detail-summary">
+          状态：{{ detail.status }} ｜ 轮次：第{{ detail.轮次 ?? 1 }}轮 ｜
+          本轮结论：{{ detail.本轮结论 || '尚无（待复核）' }} ｜ 结论溯源：{{ detail.结论溯源 || '—' }}
+        </p>
+        <p class="detail-summary" v-if="detail.复查挂起">复查挂起：{{ detail.复查挂起 }}</p>
+        <section class="detail-section">
+          <h4>原测线与涉及图层</h4>
+          <table class="data-table detail-table">
+            <thead>
+              <tr><th>图层名称</th><th>底质类型</th><th>测线编号</th><th>测线核验</th><th>当前状态</th></tr>
+            </thead>
+            <tbody>
+              <tr v-for="layer in detail._layers || []" :key="layer.id">
+                <td>{{ layer.图层名称 }}</td>
+                <td>{{ layer.底质类型 }}</td>
+                <td>{{ layer.测线编号 || '—' }}</td>
+                <td>{{ layer.测线核验 || '—' }}</td>
+                <td>{{ layer.status }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section class="detail-section">
+          <h4>各自样品（本海区{{ detail.地块编号 }}，{{ (detail._samples || []).length }} 份）</h4>
+          <table class="data-table detail-table">
+            <thead>
+              <tr><th>采样站点</th><th>粒度组成</th><th>分析人</th><th>当前状态</th><th>备注说明</th></tr>
+            </thead>
+            <tbody>
+              <tr v-for="sample in detail._samples || []" :key="sample.id">
+                <td>{{ sample.采样站点 }}</td>
+                <td>{{ sample.粒度组成 }}</td>
+                <td>{{ sample.分析人 }}</td>
+                <td>{{ sample.status }}</td>
+                <td>{{ sample.备注说明 }}</td>
+              </tr>
+              <tr v-if="!(detail._samples || []).length">
+                <td colspan="5" class="empty-state">本地块暂无沉积取样</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section class="detail-section">
+          <h4>实际曾使用的判读</h4>
+          <ul class="history-list">
+            <li v-for="(item, idx) in detail._history || []" :key="idx">
+              {{ item.时间 }} ｜ {{ item.动作 }}
+              <template v-if="item.判读"> ｜ 判读：{{ item.判读 }}</template>
+              <template v-if="item.溯源"> ｜ 溯源：{{ item.溯源 }}</template>
+            </li>
+            <li v-if="!(detail._history || []).length" class="empty-state">尚无判读记录</li>
+          </ul>
+        </section>
+        <div class="page-actions">
+          <button class="btn" type="button" data-testid="close-detail" @click="closeDetail">关闭</button>
+        </div>
+      </div>
+    </div>
 
     <footer class="page-foot">
       <span>共 {{ total }} 条{{ meta.name }}记录</span>
@@ -165,6 +237,8 @@ const {
   stationMapData,
   redTideData,
   redTideRisk,
+  detail,
+  detailLoading,
   stats,
   stationChains,
   statusSummary,
@@ -174,6 +248,9 @@ const {
   openCreate,
   submitCreate,
   runAction,
+  openDetail,
+  closeDetail,
+  reload,
 } = useWorkbench(props.moduleKey)
 </script>
 
@@ -315,5 +392,37 @@ const {
 .cross-links-cell .cross-link-tag {
   display: block;
   margin: 1px 0;
+}
+.detail-modal {
+  width: min(760px, 100%);
+}
+.detail-summary {
+  font-size: 13px;
+  color: #344e40;
+  margin: 6px 0;
+}
+.detail-section {
+  margin-top: 12px;
+}
+.detail-section h4 {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: #1a5276;
+  border-left: 3px solid #3498db;
+  padding-left: 8px;
+}
+.detail-table th,
+.detail-table td {
+  font-size: 12px;
+  padding: 6px 8px;
+}
+.history-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12px;
+  color: #344e40;
+}
+.history-list li {
+  margin: 3px 0;
 }
 </style>
